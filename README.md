@@ -1,2 +1,3 @@
-# ghar-ki-paathshaala
-Exported from Caffeine project: GHAR KI PAATHSHAALA
+## GHAR KI PAATHSHAALA
+
+To run app build and run docker image: `docker build -t app . docker run -it --network host app`

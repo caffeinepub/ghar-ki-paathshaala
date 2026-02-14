@@ -1,0 +1,92 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-09T16:14:06.118Z",
+  "summary": "Diff adds a Motoko backend actor with core entity types (tutor profiles, leads, unlock history, purchase intents, admin logs) and a React/TanStack Router frontend with authenticated routes, admin CRM tabs, lead cards with blurred fields, and purchase intent listing/approval UI. However, several key acceptance criteria are not evidenced in the diff (notably stable persistence across upgrades and security requirements like deterministic errors/no traps and rate limiting). The diff also introduces a secret-token-based access-control initialization mechanism not requested in the BuildRequest.",
+  "missing_requirements": [
+    {
+      "id": "REQ-1",
+      "requirement": "Backend stores all entities in stable state and survives canister upgrades (no data loss during local redeploy).",
+      "reason": "The backend defines in-memory Maps and iterators using `let`/`var` without any evidence of `stable` variables or `preupgrade`/`postupgrade` persistence logic in the shown diff.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "requirement": "Backend rejects invalid/malformed inputs with deterministic errors (no traps).",
+      "reason": "Backend authorization failures are implemented via `Runtime.trap(...)`, which is explicitly non-compliant with the 'no traps' acceptance criterion. No alternative deterministic error-return pattern is shown.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "requirement": "Sensitive operations are rate-limited per principal and return a clear “try later” error when exceeded.",
+      "reason": "No rate limiting/throttling mechanism is visible in the backend code shown, and no frontend handling for a rate-limit error is evidenced.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "requirement": "Admin-only backend methods restricted to an allowlist of admin principals configured in the backend.",
+      "reason": "The backend shows an AccessControl mixin, but the diff does not show an explicit admin-principal allowlist configuration. The frontend instead passes a URL-derived secret token to initialize access control, which is not the requested allowlist approach.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useActor.ts"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Secret-token-based access-control initialization via URL parameter (`caffeineAdminToken`) and calling an internal `_initializeAccessControlWithSecret` method on the actor.",
+      "reason": "BuildRequest requires admin restriction via a backend-configured allowlist of admin principals, not a secret token passed from the frontend via URL parameters. This mechanism is not requested and may bypass the intended authorization model.",
+      "evidence": [
+        "frontend/src/hooks/useActor.ts"
+      ]
+    }
+  ],
+  "confidence": 0.74,
+  "changed_files": [
+    "all_files_summary.json",
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/src/App.tsx",
+    "frontend/src/components/auth/RequireAdmin.tsx",
+    "frontend/src/components/auth/RequireAuth.tsx",
+    "frontend/src/components/layout/SiteLayout.tsx",
+    "frontend/src/components/leads/LeadCard.tsx",
+    "frontend/src/components/purchases/PurchaseIntentList.tsx",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useCurrentUser.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/index.css",
+    "frontend/src/main.tsx",
+    "frontend/src/pages/About.tsx",
+    "frontend/src/pages/Contact.tsx",
+    "frontend/src/pages/FindTutor.tsx",
+    "frontend/src/pages/Home.tsx",
+    "frontend/src/pages/Login.tsx",
+    "frontend/src/pages/Pricing.tsx",
+    "frontend/src/pages/PrivacyPolicy.tsx",
+    "frontend/src/pages/Terms.tsx",
+    "frontend/src/pages/admin/AdminCRM.tsx",
+    "frontend/src/pages/admin/components/AdminAuditLog.tsx",
+    "frontend/src/pages/admin/components/AdminLeads.tsx",
+    "frontend/src/pages/admin/components/AdminOverview.tsx",
+    "frontend/src/pages/admin/components/AdminPurchases.tsx",
+    "frontend/src/pages/admin/components/AdminTutors.tsx",
+    "frontend/src/pages/parent/ParentDashboard.tsx",
+    "frontend/src/pages/parent/PostRequirement.tsx",
+    "frontend/src/pages/tutor/TutorDashboard.tsx",
+    "frontend/src/pages/tutor/TutorOnboarding.tsx",
+    "frontend/src/utils/formatters.ts",
+    "frontend/src/utils/urlParams.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json"
+  ]
+}

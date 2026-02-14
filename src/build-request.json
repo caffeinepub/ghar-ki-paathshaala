@@ -1,0 +1,260 @@
+{
+  "kind": "build_request",
+  "title": "Build GHAR KI PAATHSHAALA tutor marketplace with lead unlocking and admin CRM (IC React + Motoko)",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Implement core data models and persistence in the single Motoko backend actor to support: (1) user accounts with roles (Parent, Tutor, Admin) mapped to Internet Identity principals, (2) tutor profiles (subjects, classes/grades, experience, mode online/home, availability, city), (3) tuition requirements/leads posted by parents (grade, subjects, mode, city/area/pincode, preferred time, monthly budget, auto-generated lead ID, status open/closed), (4) tutor lead unlocks (which tutor unlocked which lead and when), (5) tutor credit balances and plan entitlements, and (6) admin audit log entries for sensitive actions (approve tutor, suspend, mark lead fake/duplicate, credit refund/adjust).",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Build a secure, scalable... marketplace website that connects parents/students with verified home & online tutors, with a paid lead model for tutors and a full CRM admin panel.",
+          "Post Tuition Requirement ... Auto lead ID generation",
+          "Tutor Profile ... Verification status (Admin controlled)",
+          "Unlock lead using plan credits ... Wallet / plan usage",
+          "Admin Panel / CRM ... Lead Management ... Tutor Control ... Tutor activity logs"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend stores all entities in stable state and survives canister upgrades (no data loss during local redeploy).",
+        "Each tuition requirement has a unique, human-readable lead ID generated server-side.",
+        "Tutor verification status is stored server-side and can only be changed by an admin-designated principal.",
+        "Unlocks are recorded immutably (who unlocked what, timestamp) and used to control data visibility."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Implement authentication and authorization based on Internet Identity: (1) login/logout on the frontend, (2) backend guards so only the authenticated principal can act on their own parent/tutor records, and (3) admin-only routes/methods restricted to an allowlist of admin principals configured in the backend.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "USER ROLES ... Parent / Student ... Tutor ... Admin (CRM)",
+          "Admin Login ... Secure login ... Role-based permissions",
+          "SECURITY ... Secure API routes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Unauthenticated users cannot create leads, view dashboards, or access admin methods.",
+        "A parent can only view/close their own posted requirements.",
+        "A tutor can only edit their own profile and see their own unlock/history/credits.",
+        "Non-admin users cannot call admin-only backend methods; attempts are rejected with a clear error."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Build the Parent/Student module UI and flows: create tuition requirement form (grade, subjects, online/home, city/area/pincode, preferred time, monthly budget), parent dashboard to list posted requirements with status, ability to close a requirement, and view tutor responses/unlocks (where applicable).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "STUDENT / PARENT MODULE ... Post Tuition Requirement ... Parent Dashboard ... View posted requirements ... Tutor responses ... Close requirement"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Parent can submit a new tuition requirement and immediately see it in their dashboard with an auto-generated lead ID.",
+        "Parent can close an open requirement; closed requirements are visually distinct and cannot be unlocked again.",
+        "Parent dashboard is mobile-first and usable on small screens without horizontal scrolling."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Build the Tutor module UI and flows: tutor onboarding/profile editor (subjects & classes, experience, mode, availability, city), display verification status (e.g., Verified/Pending/Rejected/Suspended), tutor dashboard showing new leads relevant to tutor’s city/mode/subjects with sensitive fields blurred until unlocked, lead unlock flow that consumes credits, and lead history with credit usage summary.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "TUTOR MODULE ... Tutor Profile ... Tutor Dashboard ... New student leads (blurred) ... Unlock lead using plan credits ... Lead history ... Wallet / plan usage"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Tutor can create/update their profile and see their current verification status.",
+        "Tutor sees a list of available leads with blurred contact/location details until unlocked.",
+        "Unlocking a lead decrements credits (unless unlimited plan active) and then reveals full lead details for that tutor only.",
+        "Tutor can view an unlock/history list with timestamps and remaining credits/unlimited status."
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Implement lead matching and visibility rules in the backend: tutors can browse only leads that are Open and match at least city + mode, with optional subject/class matching; lead details returned in two tiers (public/blurred vs unlocked/full) based on whether the tutor has unlocked the lead.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "New student leads (blurred)",
+          "Find a Tutor",
+          "City, Area, Pincode",
+          "Subject(s)",
+          "Online / Home"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend provides an API to list leads for tutors that returns only blurred fields unless unlocked.",
+        "Backend enforces matching/eligibility rules server-side (frontend filtering alone is not accepted).",
+        "Full details are only returned when the tutor has an unlock record for that lead."
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "text": "Implement tutor plans/credits and monetization-ready flows: define the three plans (₹999 → 5 leads, ₹1999 → 15 leads, ₹4999 → monthly unlimited) in the app, provide a pricing page, and provide a purchase request flow that results in credits/unlimited entitlement being applied to the tutor account after admin confirmation (store purchase intent, amount, plan, timestamps, and status).",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Plans: ₹999 → 5 leads; ₹1999 → 15 leads; ₹4999 → Monthly unlimited",
+          "Auto invoice & GST ready",
+          "Monetization ... Razorpay integration"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Pricing page lists the three plans with prices and entitlements exactly as specified.",
+        "Tutor can initiate a purchase intent and see its status (Pending/Approved/Rejected) in their dashboard.",
+        "Admin can approve a purchase intent and credits/unlimited status updates immediately and is reflected in unlock behavior.",
+        "All purchase intents are recorded in backend state with plan, amount, tutor principal, and status transitions."
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "text": "Build the Admin CRM panel with: admin dashboard overview (counts of open/closed leads, tutors pending verification, purchase intents pending), lead management (view all leads, filter by city/subject/status, mark fake/duplicate, and manage lead status), tutor control (approve/reject/verify badge, suspend/block), and credit operations (refund/adjust credits, set tutor limits if needed).",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "ADMIN PANEL / CRM ... Lead Management ... Mark fake / duplicate leads ... Refund lead credits",
+          "Tutor Control ... Approve / reject tutors ... Verified badge ... Suspend / block tutor",
+          "CRM Dashboard ... City / subject filters"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Admin can view and filter all leads and all tutors from a dedicated admin area.",
+        "Admin can change tutor verification/suspension state and the tutor UI updates accordingly.",
+        "Admin can adjust tutor credits (refund/add) and changes are logged in the audit log.",
+        "Admin actions create audit log records viewable in the admin panel."
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "text": "Create the required website pages and navigation structure: Home, Find a Tutor (lead browsing/search for tutors/parents as appropriate), Become a Tutor (tutor onboarding entry), Pricing, Login, Parent Dashboard, Tutor Dashboard, Admin CRM, About, Contact, Privacy Policy, Terms & Conditions. Use English for all user-facing text.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "WEBSITE PAGES ... Home ... Find a Tutor ... Become a Tutor ... Pricing ... Login / Signup ... Tutor Dashboard ... Parent Dashboard ... Admin CRM ... About Us ... Contact ... Privacy Policy ... Terms & Conditions",
+          "Use English for any user-facing text in the build request."
+        ]
+      },
+      "acceptanceCriteria": [
+        "All listed pages are reachable via navigation and render without runtime errors.",
+        "Dashboards and admin pages require authentication; public pages (Home/Pricing/About/Contact/Privacy/Terms) are accessible without login.",
+        "All UI copy is in English (no Hindi text), while keeping the visual style Indian family-friendly."
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "text": "Apply a consistent, mobile-first visual design aligned with an Indian family-friendly, trust-focused brand using warm Saffron, White, and Navy tones; include trust signals in UI (e.g., “Verified” badges, clear status chips, reassuring microcopy) without adding unrequested features like reviews if not implemented.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "UI / UX ... Indian family-friendly visuals ... Warm colors (Saffron, White, Navy Blue) ... Trust signals (verified tutors, reviews)",
+          "Website must be mobile-first, emotional, trust-focused"
+        ]
+      },
+      "acceptanceCriteria": [
+        "UI uses a consistent color palette dominated by saffron/white/navy and works in light mode.",
+        "Key trust indicators are visible wherever relevant (tutor verification status, lead status, purchase status).",
+        "Core flows (post requirement, unlock lead, admin approve tutor) are usable on mobile screens."
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "text": "Add foundational security and abuse-prevention measures compatible with the IC stack: input validation for all backend methods, request throttling/rate limiting at the application level for sensitive operations (e.g., creating leads, unlocking), and clear error handling. Provide an admin-accessible audit log view in the CRM for key actions (credits changes, tutor status changes, lead marking).",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "SECURITY ... Rate limiting ... Secure API routes ... Logs & backups"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend rejects invalid/malformed inputs with deterministic errors (no traps).",
+        "Sensitive operations are rate-limited per principal and return a clear “try later” error when exceeded.",
+        "Admin audit log view lists recent actions with actor principal, action type, timestamp, and relevant entity IDs."
+      ]
+    },
+    {
+      "id": "REQ-11",
+      "text": "Generate and include required static brand assets, and render them in the UI from frontend/public/assets/generated (do not serve generated images via the backend).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Indian family-friendly visuals",
+          "Simple, emotional homepage",
+          "Trust signals"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Generated images exist under frontend/public/assets/generated and are referenced directly by the React frontend.",
+        "Home page uses the hero image and brand logo in a responsive layout (no layout shift)."
+      ]
+    }
+  ],
+  "constraints": [
+    "Must use the provided Internet Computer stack: Motoko backend (single-actor) and React + TypeScript + Tailwind + React Query frontend (no Next.js/Node/Express/MongoDB).",
+    "Do not modify files under frontend/src/components/ui or the immutable hook/entry paths listed in SYSTEM_CONTEXT; compose those components instead.",
+    "Authentication must use Internet Identity (no mobile OTP, no WhatsApp number verification).",
+    "Do not implement unsupported third-party messaging integrations (no Twilio/Gupshup SMS/WhatsApp automation, no email sending integrations).",
+    "Payments must not rely on Razorpay-specific server integrations; implement monetization as purchase intents with admin confirmation within the app’s backend state."
+  ],
+  "nonGoals": [
+    "Implementing mobile-number OTP login, forgot-password via SMS/OTP, or WhatsApp verification.",
+    "Implementing real-time chat, push notifications, or automated WhatsApp/SMS/email notifications.",
+    "Implementing MongoDB or any external database; all persistence must be within the canister.",
+    "Implementing Razorpay API payment capture/webhooks; any payment automation beyond the purchase-intent + admin-approval flow."
+  ],
+  "imageRequirements": {
+    "required": [
+      "Wordmark logo reading “GHAR KI PAATHSHAALA” with a small home + book motif, warm saffron/white/navy palette (gkp-logo.dim_512x256.png)",
+      "Homepage hero illustration showing an Indian family learning with a tutor (online + home cues), warm saffron/white/navy palette (gkp-hero.dim_1600x900.png)",
+      "Set of 6 minimal outline icons in consistent style: verified badge, tutor, student, location pin, clock, wallet (gkp-icons.dim_512x512.png)"
+    ],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [
+      "Use English for user-facing UI text."
+    ],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}

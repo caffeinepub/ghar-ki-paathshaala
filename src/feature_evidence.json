@@ -1,0 +1,205 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-implement-authentication-and-authorization-based-on-internet-identity-1-login-logout-on-the-frontend-2-backend-guards-so-only-the-authenticated-principal-can-act-on-their-own-parent-tutor-records-and-3-admin-only-routes-methods-restricted-to-an-allowlist-of-admin-principals-configured-in-the-backend",
+      "featureTitle": "Implement authentication and authorization based on Internet Identity: (1) login/logout on the frontend, (2) backend guards so only the authenticated principal can act on their own parent/tutor records, and (3) admin-only routes/methods restricted to an allowlist of admin principals configured in the backend.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/auth/RequireAdmin.tsx",
+        "frontend/src/components/auth/RequireAuth.tsx",
+        "frontend/src/hooks/useCurrentUser.ts",
+        "frontend/src/pages/Login.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-2"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-build-the-parent-student-module-ui-and-flows-create-tuition-requirement-form-grade-subjects-online-home-city-area-pincode-preferred-time-monthly-budget-parent-dashboard-to-list-posted-requirements-with-status-ability-to-close-a-requirement-and-view-tutor-responses-unlocks-where-applicable",
+      "featureTitle": "Build the Parent/Student module UI and flows: create tuition requirement form (grade, subjects, online/home, city/area/pincode, preferred time, monthly budget), parent dashboard to list posted requirements with status, ability to close a requirement, and view tutor responses/unlocks (where applicable).",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/pages/parent/ParentDashboard.tsx",
+        "frontend/src/pages/parent/PostRequirement.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-3"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-build-the-tutor-module-ui-and-flows-tutor-onboarding-profile-editor-subjects-classes-experience-mode-availability-city-display-verification-status-e-g-verified-pending-rejected-suspended-tutor-dashboard-showing-new-leads-relevant-to-tutor-s-city-mode-subjects-with-sensitive-fields-blurred-until-unlocked-lead-unlock-flow-that-consumes-credits-and-lead-history-with-credit-usage-summary",
+      "featureTitle": "Build the Tutor module UI and flows: tutor onboarding/profile editor (subjects & classes, experience, mode, availability, city), display verification status (e.g., Verified/Pending/Rejected/Suspended), tutor dashboard showing new leads relevant to tutor’s city/mode/subjects with sensitive fields blurred until unlocked, lead unlock flow that consumes credits, and lead history with credit usage summary.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/leads/LeadCard.tsx",
+        "frontend/src/pages/tutor/TutorDashboard.tsx",
+        "frontend/src/pages/tutor/TutorOnboarding.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-4"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-tutor-plans-credits-and-monetization-ready-flows-define-the-three-plans-999-5-leads-1999-15-leads-4999-monthly-unlimited-in-the-app-provide-a-pricing-page-and-provide-a-purchase-request-flow-that-results-in-credits-unlimited-entitlement-being-applied-to-the-tutor-account-after-admin-confirmation-store-purchase-intent-amount-plan-timestamps-and-status",
+      "featureTitle": "Implement tutor plans/credits and monetization-ready flows: define the three plans (₹999 → 5 leads, ₹1999 → 15 leads, ₹4999 → monthly unlimited) in the app, provide a pricing page, and provide a purchase request flow that results in credits/unlimited entitlement being applied to the tutor account after admin confirmation (store purchase intent, amount, plan, timestamps, and status).",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/purchases/PurchaseIntentList.tsx",
+        "frontend/src/pages/Pricing.tsx",
+        "frontend/src/pages/tutor/TutorDashboard.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-6"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-build-the-admin-crm-panel-with-admin-dashboard-overview-counts-of-open-closed-leads-tutors-pending-verification-purchase-intents-pending-lead-management-view-all-leads-filter-by-city-subject-status-mark-fake-duplicate-and-manage-lead-status-tutor-control-approve-reject-verify-badge-suspend-block-and-credit-operations-refund-adjust-credits-set-tutor-limits-if-needed",
+      "featureTitle": "Build the Admin CRM panel with: admin dashboard overview (counts of open/closed leads, tutors pending verification, purchase intents pending), lead management (view all leads, filter by city/subject/status, mark fake/duplicate, and manage lead status), tutor control (approve/reject/verify badge, suspend/block), and credit operations (refund/adjust credits, set tutor limits if needed).",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/pages/admin/AdminCRM.tsx",
+        "frontend/src/pages/admin/components/AdminAuditLog.tsx",
+        "frontend/src/pages/admin/components/AdminLeads.tsx",
+        "frontend/src/pages/admin/components/AdminOverview.tsx",
+        "frontend/src/pages/admin/components/AdminPurchases.tsx",
+        "frontend/src/pages/admin/components/AdminTutors.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-7"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-create-the-required-website-pages-and-navigation-structure-home-find-a-tutor-lead-browsing-search-for-tutors-parents-as-appropriate-become-a-tutor-tutor-onboarding-entry-pricing-login-parent-dashboard-tutor-dashboard-admin-crm-about-contact-privacy-policy-terms-conditions-use-english-for-all-user-facing-text",
+      "featureTitle": "Create the required website pages and navigation structure: Home, Find a Tutor (lead browsing/search for tutors/parents as appropriate), Become a Tutor (tutor onboarding entry), Pricing, Login, Parent Dashboard, Tutor Dashboard, Admin CRM, About, Contact, Privacy Policy, Terms & Conditions. Use English for all user-facing text.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/SiteLayout.tsx",
+        "frontend/src/pages/About.tsx",
+        "frontend/src/pages/Contact.tsx",
+        "frontend/src/pages/FindTutor.tsx",
+        "frontend/src/pages/Home.tsx",
+        "frontend/src/pages/PrivacyPolicy.tsx",
+        "frontend/src/pages/Terms.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-8"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-apply-a-consistent-mobile-first-visual-design-aligned-with-an-indian-family-friendly-trust-focused-brand-using-warm-saffron-white-and-navy-tones-include-trust-signals-in-ui-e-g-verified-badges-clear-status-chips-reassuring-microcopy-without-adding-unrequested-features-like-reviews-if-not-implemented",
+      "featureTitle": "Apply a consistent, mobile-first visual design aligned with an Indian family-friendly, trust-focused brand using warm Saffron, White, and Navy tones; include trust signals in UI (e.g., “Verified” badges, clear status chips, reassuring microcopy) without adding unrequested features like reviews if not implemented.",
+      "files": [
+        "frontend/src/index.css",
+        "frontend/src/pages/admin/AdminCRM.tsx",
+        "frontend/src/pages/tutor/TutorDashboard.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-9"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-foundational-security-and-abuse-prevention-measures-compatible-with-the-ic-stack-input-validation-for-all-backend-methods-request-throttling-rate-limiting-at-the-application-level-for-sensitive-operations-e-g-creating-leads-unlocking-and-clear-error-handling-provide-an-admin-accessible-audit-log-view-in-the-crm-for-key-actions-credits-changes-tutor-status-changes-lead-marking",
+      "featureTitle": "Add foundational security and abuse-prevention measures compatible with the IC stack: input validation for all backend methods, request throttling/rate limiting at the application level for sensitive operations (e.g., creating leads, unlocking), and clear error handling. Provide an admin-accessible audit log view in the CRM for key actions (credits changes, tutor status changes, lead marking).",
+      "files": [
+        "frontend/src/pages/admin/components/AdminAuditLog.tsx",
+        "frontend/src/utils/formatters.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-10"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-generate-and-include-required-static-brand-assets-and-render-them-in-the-ui-from-frontend-public-assets-generated-do-not-serve-generated-images-via-the-backend",
+      "featureTitle": "Generate and include required static brand assets, and render them in the UI from frontend/public/assets/generated (do not serve generated images via the backend).",
+      "files": [
+        "frontend/src/components/layout/SiteLayout.tsx",
+        "frontend/src/pages/Home.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-11"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

@@ -1,0 +1,349 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "GHAR KI PAATHSHAALA tutor marketplace (IC React frontend)",
+  "requirements": [
+    {
+      "id": "REQ-2",
+      "summary": "Add Internet Identity login/logout UX plus route guards for authenticated areas and admin-only access handling in the UI.",
+      "acceptanceCriteria": [
+        "Unauthenticated users cannot create leads, view dashboards, or access admin methods.",
+        "A parent can only view/close their own posted requirements.",
+        "A tutor can only edit their own profile and see their own unlock/history/credits.",
+        "Non-admin users cannot call admin-only backend methods; attempts are rejected with a clear error."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "create",
+          "description": "Create the app shell with routing for public pages and protected areas (Parent Dashboard, Tutor Dashboard, Admin CRM). Use the authorization component’s Internet Identity flow for auth state and ensure logout clears cached data. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/RequireAuth.tsx",
+          "operation": "create",
+          "description": "Add an auth gate wrapper that blocks protected routes when not authenticated and routes users to Login; show a clear access-denied message instead of rendering protected content. Use the authorization component guidance for checking authentication and clearing React Query cache on logout. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/RequireAdmin.tsx",
+          "operation": "create",
+          "description": "Add an admin gate wrapper that checks admin status via backend isCallerAdmin() and blocks Admin CRM routes for non-admin users. Handle backend authorization errors gracefully. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/Login.tsx",
+          "operation": "create",
+          "description": "Implement a dedicated Login page with login/logout controls using Internet Identity and a profile-setup prompt on first login (name + userType) backed by getCallerUserProfile()/saveCallerUserProfile(). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useCurrentUser.ts",
+          "operation": "create",
+          "description": "Create React Query hooks for current identity-derived session state: getCallerUserRole(), getCallerUserProfile(), isCallerAdmin(), and cache keys suitable for invalidation on logout. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Implement Parent/Student UI: post tuition requirement, parent dashboard listing/closing leads, and viewing unlock activity where applicable.",
+      "acceptanceCriteria": [
+        "Parent can submit a new tuition requirement and immediately see it in their dashboard with an auto-generated lead ID.",
+        "Parent can close an open requirement; closed requirements are visually distinct and cannot be unlocked again.",
+        "Parent dashboard is mobile-first and usable on small screens without horizontal scrolling."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/parent/ParentDashboard.tsx",
+          "operation": "create",
+          "description": "Create a mobile-first Parent Dashboard that lists getMyLeads() with status chips, leadId display, and actions (close lead via updateLeadStatus()). Include a detail drawer/section per lead with unlock list from getUnlockHistory(leadId) where relevant. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/parent/PostRequirement.tsx",
+          "operation": "create",
+          "description": "Create the tuition requirement form (grade, subjects, mode, city/area/pincode, preferred time, monthly budget) and submit via createLead(). After success, navigate back to Parent Dashboard and highlight the new leadId. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useParentLeads.ts",
+          "operation": "create",
+          "description": "Add React Query hooks/mutations for parent lead flows: getMyLeads, createLead, updateLeadStatus, getUnlockHistory (scoped). Provide optimistic/invalidating updates so the dashboard refreshes after actions. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire Parent routes into the router and protect them with RequireAuth. Add navigation entry to Parent Dashboard for authenticated users. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Implement Tutor UI: onboarding/profile editor, verification status display, matching leads with blurred details until unlocked, unlock flow consuming credits, and unlock history/credits summary.",
+      "acceptanceCriteria": [
+        "Tutor can create/update their profile and see their current verification status.",
+        "Tutor sees a list of available leads with blurred contact/location details until unlocked.",
+        "Unlocking a lead decrements credits (unless unlimited plan active) and then reveals full lead details for that tutor only.",
+        "Tutor can view an unlock/history list with timestamps and remaining credits/unlimited status."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/tutor/TutorDashboard.tsx",
+          "operation": "create",
+          "description": "Create the Tutor Dashboard with: (1) profile/verification/credits summary using getMyTutorProfile(), (2) matching leads list using getMatchingLeads() with sensitive fields visually blurred until unlocked, (3) unlock action calling unlockLead(leadId) then refetching lead details with getLeadDetails(leadId), and (4) unlock/history list via getUnlockHistory(null) or lead-specific queries. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/tutor/TutorOnboarding.tsx",
+          "operation": "create",
+          "description": "Create tutor onboarding/profile editor for subjects, grades/classes, experience, mode, availability, city; submit createTutorProfile() for first-time setup and updateTutorProfile() for edits; show verificationStatus as trust signal. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useTutor.ts",
+          "operation": "create",
+          "description": "Add React Query hooks/mutations for tutor flows: getMyTutorProfile, createTutorProfile, updateTutorProfile, getMatchingLeads, getLeadDetails, unlockLead, getUnlockHistory. Ensure mutations invalidate dependent queries and handle backend authorization errors cleanly. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/leads/LeadCard.tsx",
+          "operation": "create",
+          "description": "Create a reusable LeadCard component that supports two-tier display (blurred vs full) and shows status chips; used by Tutor Dashboard and Admin lists. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire Tutor routes into the router and protect them with RequireAuth. Add navigation entry for Tutor Dashboard and Become a Tutor entry to TutorOnboarding. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "summary": "Implement pricing page and tutor purchase-intent flow with status tracking in the UI (admin confirmation happens separately).",
+      "acceptanceCriteria": [
+        "Pricing page lists the three plans with prices and entitlements exactly as specified.",
+        "Tutor can initiate a purchase intent and see its status (Pending/Approved/Rejected) in their dashboard.",
+        "Admin can approve a purchase intent and credits/unlimited status updates immediately and is reflected in unlock behavior.",
+        "All purchase intents are recorded in backend state with plan, amount, tutor principal, and status transitions."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/Pricing.tsx",
+          "operation": "create",
+          "description": "Create the Pricing page listing exactly: ₹999 → 5 leads, ₹1999 → 15 leads, ₹4999 → monthly unlimited. Include CTA for authenticated tutors to createPurchaseIntent(planType, amount) and for unauthenticated users to navigate to Login. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/purchases/PurchaseIntentList.tsx",
+          "operation": "create",
+          "description": "Create a component to show purchase intents (getMyPurchaseIntents()) with clear status chips (Pending/Approved/Rejected), planType, amount, and timestamp. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/usePurchases.ts",
+          "operation": "create",
+          "description": "Add React Query hooks for purchase intents: createPurchaseIntent, getMyPurchaseIntents, getPendingPurchaseIntents (admin), approvePurchaseIntent (admin). Ensure cache invalidation updates tutor credits/profile displays after status changes. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/tutor/TutorDashboard.tsx",
+          "operation": "modify",
+          "description": "Add a “Plans & Purchases” section showing current planStatus from getMyTutorProfile() plus the PurchaseIntentList and a link to Pricing. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire Pricing route into public navigation and ensure it is reachable without login. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "summary": "Implement Admin CRM UI: overview stats, lead management, tutor control, credit operations, purchase approvals, and audit log viewing.",
+      "acceptanceCriteria": [
+        "Admin can view and filter all leads and all tutors from a dedicated admin area.",
+        "Admin can change tutor verification/suspension state and the tutor UI updates accordingly.",
+        "Admin can adjust tutor credits (refund/add) and changes are logged in the audit log.",
+        "Admin actions create audit log records viewable in the admin panel."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/admin/AdminCRM.tsx",
+          "operation": "create",
+          "description": "Create the Admin CRM container page with tabs/sections: Overview, Leads, Tutors, Purchases, Audit Log. Protect with RequireAdmin and ensure non-admins see an access-denied screen. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/admin/components/AdminOverview.tsx",
+          "operation": "create",
+          "description": "Implement overview cards using getDashboardStats() showing counts: open/closed leads, pending tutor verifications, pending purchases. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/admin/components/AdminLeads.tsx",
+          "operation": "create",
+          "description": "Implement lead management: table/list from getAllLeads() and filtered view via getFilteredLeads(city, subject, grade, status); actions updateLeadStatus() and markLeadFakeDuplicate(leadId, reason). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/admin/components/AdminTutors.tsx",
+          "operation": "create",
+          "description": "Implement tutor control: list from getAllTutors(); actions verifyTutor(tutorId, status) and credit operations via addCredits() / refundCredits() with reason; display verificationStatus/planStatus/credits. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/admin/components/AdminPurchases.tsx",
+          "operation": "create",
+          "description": "Implement purchase intent review: list getPendingPurchaseIntents(); approve action approvePurchaseIntent(intentId); show status updates and ensure tutor credit/plan displays reflect changes after approval. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/admin/components/AdminAuditLog.tsx",
+          "operation": "create",
+          "description": "Implement audit log viewer using getAdminLogs() with rows for adminId, action, timestamp, details, and targetId; include simple filtering/search by action/targetId. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useAdmin.ts",
+          "operation": "create",
+          "description": "Add React Query hooks for admin data/actions: getDashboardStats, getAllLeads, getFilteredLeads, updateLeadStatus, markLeadFakeDuplicate, getAllTutors, verifyTutor, addCredits, refundCredits, getPendingPurchaseIntents, approvePurchaseIntent, getAdminLogs. Centralize error handling for unauthorized responses. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire Admin CRM route into router and navigation (visible only when isCallerAdmin() is true). Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "summary": "Create required pages and navigation: Home, Find a Tutor, Become a Tutor, Pricing, Login, Parent Dashboard, Tutor Dashboard, Admin CRM, About, Contact, Privacy Policy, Terms & Conditions (English-only copy).",
+      "acceptanceCriteria": [
+        "All listed pages are reachable via navigation and render without runtime errors.",
+        "Dashboards and admin pages require authentication; public pages (Home/Pricing/About/Contact/Privacy/Terms) are accessible without login.",
+        "All UI copy is in English (no Hindi text), while keeping the visual style Indian family-friendly."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/layout/SiteLayout.tsx",
+          "operation": "create",
+          "description": "Create a shared layout with responsive header navigation and footer links to About/Contact/Privacy/Terms. Include Login/Logout controls and authenticated quick links to dashboards. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/Home.tsx",
+          "operation": "create",
+          "description": "Create Home page with brand hero section, trust microcopy, and CTAs to Find a Tutor, Become a Tutor, and Pricing. Render the generated logo and hero illustration assets from frontend/public/assets/generated. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/FindTutor.tsx",
+          "operation": "create",
+          "description": "Create “Find a Tutor” page as a public informational/search entry page that routes users to the appropriate flow (parents to post requirement; tutors to onboarding/dashboard). Keep copy in English and avoid adding unrequested features like reviews. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/About.tsx",
+          "operation": "create",
+          "description": "Create About page with trust-focused English copy (mission, verification, safety) without inventing unsupported features. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/Contact.tsx",
+          "operation": "create",
+          "description": "Create Contact page with basic static contact form UI (non-sending) and clear note that submissions are not automatically delivered (no email/SMS integrations). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/PrivacyPolicy.tsx",
+          "operation": "create",
+          "description": "Create Privacy Policy page with English copy suitable for a marketplace MVP (data stored on IC, role-based access, no third-party messaging integrations). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/Terms.tsx",
+          "operation": "create",
+          "description": "Create Terms & Conditions page with English copy covering responsibilities, verification disclaimers, and plan/purchase intent process. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "create",
+          "description": "Implement routing for all required pages and ensure dashboards/admin routes are wrapped with RequireAuth/RequireAdmin. Use a layout wrapper so navigation is consistent. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "summary": "Apply a consistent mobile-first saffron/white/navy visual system with trust signals (badges/status chips) across key flows.",
+      "acceptanceCriteria": [
+        "UI uses a consistent color palette dominated by saffron/white/navy and works in light mode.",
+        "Key trust indicators are visible wherever relevant (tutor verification status, lead status, purchase status).",
+        "Core flows (post requirement, unlock lead, admin approve tutor) are usable on mobile screens."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "create",
+          "description": "Create global Tailwind-friendly styling tokens and base styles to support the saffron/white/navy palette, mobile-first typography, and consistent spacing. Ensure no horizontal overflow on small screens. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/ui/StatusChip.tsx",
+          "operation": "create",
+          "description": "Create a small composition component (not modifying existing ui library files) to render consistent status chips for lead/tutor/purchase statuses in saffron/navy tones. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/tutor/TutorDashboard.tsx",
+          "operation": "modify",
+          "description": "Ensure verification status and planStatus are prominent trust signals (badges/chips) and lead cards clearly show Open/Closed with consistent styling. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/admin/AdminCRM.tsx",
+          "operation": "modify",
+          "description": "Apply consistent admin UI styling for tables/filters/chips and ensure mobile usability (stacked filters, responsive tables/lists). Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "summary": "Frontend error handling and abuse-prevention UX: surface validation/rate-limit errors clearly and provide an admin audit log view in CRM.",
+      "acceptanceCriteria": [
+        "Backend rejects invalid/malformed inputs with deterministic errors (no traps).",
+        "Sensitive operations are rate-limited per principal and return a clear “try later” error when exceeded.",
+        "Admin audit log view lists recent actions with actor principal, action type, timestamp, and relevant entity IDs."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/system/ErrorBanner.tsx",
+          "operation": "create",
+          "description": "Create a reusable error banner/inline alert component to display backend errors (including authorization failures and “try later” rate-limit messages) in a clear, user-friendly way. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/utils/formatters.ts",
+          "operation": "create",
+          "description": "Add shared helpers to format timestamps, principals (masked), currency, and to map backend error strings into safe English UI messages (including rate-limit “try later”). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useMutationWithErrors.ts",
+          "operation": "create",
+          "description": "Add a small wrapper/helper for React Query mutations to standardize error capture and display (e.g., return parsed message for ErrorBanner). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/admin/components/AdminAuditLog.tsx",
+          "operation": "modify",
+          "description": "Ensure audit log view shows actor principal (masked), action type, timestamp, and entity IDs; add basic filtering and empty/loading/error states. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-11",
+      "summary": "Wire required generated brand assets from frontend/public/assets/generated into the UI (no backend serving).",
+      "acceptanceCriteria": [
+        "Generated images exist under frontend/public/assets/generated and are referenced directly by the React frontend.",
+        "Home page uses the hero image and brand logo in a responsive layout (no layout shift)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/public/assets/generated/gkp-logo.dim_512x256.png",
+          "operation": "create",
+          "description": "Add generated wordmark logo asset at the exact required path for direct static use by the React frontend."
+        },
+        {
+          "path": "frontend/public/assets/generated/gkp-hero.dim_1600x900.png",
+          "operation": "create",
+          "description": "Add generated homepage hero illustration asset at the exact required path for direct static use by the React frontend."
+        },
+        {
+          "path": "frontend/public/assets/generated/gkp-icons.dim_512x512.png",
+          "operation": "create",
+          "description": "Add generated icon set asset at the exact required path for direct static use by the React frontend."
+        },
+        {
+          "path": "frontend/src/pages/Home.tsx",
+          "operation": "modify",
+          "description": "Reference and render the generated assets from frontend/public/assets/generated/gkp-logo.dim_512x256.png and frontend/public/assets/generated/gkp-hero.dim_1600x900.png in a responsive hero layout with reserved space to avoid layout shift. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/layout/SiteLayout.tsx",
+          "operation": "modify",
+          "description": "Use frontend/public/assets/generated/gkp-logo.dim_512x256.png in the header for consistent branding across pages; optionally reference frontend/public/assets/generated/gkp-icons.dim_512x512.png for small inline trust icons where appropriate. Verify the component's usage instructions before implementing."
+        }
+      ]
+    }
+  ]
+}

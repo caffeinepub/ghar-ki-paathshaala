@@ -1,0 +1,12 @@
+{
+  "frontend/src/components/layout/SiteLayout.tsx": "Main site layout component with responsive header navigation, mobile menu, authentication controls, and footer with branding and links. Uses Heart icon from lucide-react instead of react-icons/si.",
+  "frontend/src/utils/formatters.ts": "Utility functions for formatting timestamps, currency, masking principals, and parsing backend errors into user-friendly messages.",
+  "frontend/src/components/leads/LeadCard.tsx": "Reusable lead card component that displays lead information with optional blurred fields for unlocked/locked states and view details action.",
+  "frontend/src/components/purchases/PurchaseIntentList.tsx": "Component that displays a list of purchase intents with status badges and formatted timestamps for the current tutor.",
+  "frontend/src/pages/admin/components/AdminOverview.tsx": "Admin dashboard overview component showing key statistics (open/closed leads, pending tutors, pending purchases) in card format.",
+  "frontend/src/pages/admin/components/AdminLeads.tsx": "Admin lead management component with search, table view, and ability to mark leads as fake/duplicate with reason tracking.",
+  "frontend/src/pages/admin/components/AdminTutors.tsx": "Admin tutor management component with search, verification status updates, and credit management (add/refund) functionality.",
+  "frontend/src/pages/admin/components/AdminPurchases.tsx": "Admin purchase intent management component displaying pending intents with approval functionality.",
+  "frontend/src/pages/admin/components/AdminAuditLog.tsx": "Admin audit log viewer component with search functionality displaying all admin actions with timestamps and details.",
+  "frontend/src/index.css": "Global styles with OKLCH color system including custom saffron and navy color utilities for Indian-themed design."
+}
